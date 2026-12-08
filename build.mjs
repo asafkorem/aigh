@@ -1,8 +1,9 @@
-import { cpSync, mkdirSync } from 'node:fs';
+import { cpSync, rmSync } from 'node:fs';
 import * as esbuild from 'esbuild';
 
-mkdirSync('dist', { recursive: true });
+rmSync('dist', { recursive: true, force: true });
 cpSync('static', 'dist', { recursive: true });
+cpSync('host', 'dist/host', { recursive: true });
 
 const options = {
   entryPoints: ['src/background.ts', 'src/content.ts'],

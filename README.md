@@ -90,19 +90,22 @@ Each file's header carries its numbers too, so they are there when you reach it.
 
 ## Install
 
-You need Chrome (or Brave, Edge, Arc), Node 20+, pnpm and the [GitHub CLI](https://cli.github.com), signed in (`gh auth login`).
+You need Chrome (or Brave, Edge, Arc) and the [GitHub CLI](https://cli.github.com), signed in (`gh auth login`). Then run:
 
 ```bash
-git clone git@github.com:asafkorem/aigh.git
-cd aigh
-pnpm install
-pnpm build
-pnpm connect
+gh api repos/asafkorem/aigh/contents/install.sh -H 'Accept: application/vnd.github.raw' | sh
 ```
 
-Then open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick the `dist` folder. Open any pull request's **Files changed** tab.
+It downloads the latest release to `~/.aigh/extension`, connects it to your GitHub CLI login, and opens Chrome's extensions page next to the folder. The first time, turn on **Developer mode** there and drag the folder onto the page. That's it: open any pull request's **Files changed** tab.
 
-`pnpm connect` lets the extension use your GitHub CLI login: it registers `host/gh-token.mjs` as a [native messaging host](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging) with each Chromium browser you have. Run it again if you move the folder.
+To update, run the same command and click the reload icon on aigh's card in `chrome://extensions`.
+
+<details>
+<summary>What the installer does</summary>
+
+The extension reads GitHub as you, with the GitHub CLI's token, so there is no sign-in or OAuth app. Chrome lets an extension reach a program on your machine only through a [native messaging host](https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging) registered for it; the installer registers [`host/gh-token.sh`](host/gh-token.sh), which answers with `gh auth token`, for each Chromium browser you have. Read [`install.sh`](install.sh) before you run it.
+
+</details>
 
 ## Privacy
 
@@ -121,18 +124,23 @@ Then open `chrome://extensions`, turn on **Developer mode**, choose **Load unpac
 | Review order, scope creep and the bloat baseline | [`src/review.ts`](src/review.ts) |
 | History, co-change and blame, from GitHub's REST and GraphQL APIs | [`src/insights.ts`](src/insights.ts), [`src/metrics.ts`](src/metrics.ts) |
 | The panel and chips | [`src/ui.ts`](src/ui.ts), [`static/content.css`](static/content.css) |
-| The token, through the GitHub CLI | [`src/background.ts`](src/background.ts), [`host/gh-token.mjs`](host/gh-token.mjs) |
+| The token, through the GitHub CLI | [`src/background.ts`](src/background.ts), [`host/gh-token.sh`](host/gh-token.sh), [`install.sh`](install.sh) |
 
 GitHub blames very large files as empty; for those, **Owners** shows the file's recent commit authors instead, and says so on hover. Pull requests with more than 300 files get insights for the first 300.
 
 ## Develop
 
+Needs Node 20+ and pnpm.
+
 ```bash
+pnpm install
+pnpm build && sh install.sh --from dist   # load dist/ unpacked instead of ~/.aigh/extension
 pnpm watch       # rebuild on change; reload the extension in chrome://extensions
 pnpm test        # unit tests
 pnpm typecheck
 pnpm snapshots   # retake docs/*.png on public pull requests, light and dark
 pnpm icons       # redraw the icon
+pnpm release     # publish dist as the release install.sh downloads (bump the version first)
 ```
 
 ## Roadmap

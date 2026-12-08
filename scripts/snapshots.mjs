@@ -19,7 +19,7 @@ execFileSync('node', ['build.mjs'], { cwd: root, stdio: 'inherit' });
 
 for (const scheme of ['light', 'dark']) {
   const profile = mkdtempSync(join(tmpdir(), 'aigh-'));
-  execFileSync('node', ['scripts/connect.mjs', '--profile', profile], { cwd: root, stdio: 'inherit' });
+  execFileSync('sh', ['install.sh', '--from', dist, '--profile', profile], { cwd: root, stdio: 'inherit' });
   const context = await chromium.launchPersistentContext(profile, {
     channel: 'chromium',
     headless: true,

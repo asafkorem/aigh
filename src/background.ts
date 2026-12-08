@@ -2,7 +2,7 @@ import { GitHub, SignedOut } from './github';
 import { headSha, loadInsights } from './insights';
 import type { CommentResponse, Insights, InsightsResponse, Message } from './types';
 
-/** The native messaging host `pnpm connect` registers: it answers with the GitHub CLI's token. */
+/** The native messaging host install.sh registers: it answers with the GitHub CLI's token. */
 const HOST = 'com.aigh.gh';
 
 // The token stays in the service worker; pages and content scripts never see it.
@@ -16,7 +16,7 @@ async function githubToken(): Promise<string> {
   try {
     reply = await chrome.runtime.sendNativeMessage(HOST, { type: 'token' });
   } catch {
-    throw new NotConnected('Run `pnpm connect` in the aigh folder once, so aigh can use your GitHub CLI login.');
+    throw new NotConnected('aigh is not connected to your GitHub CLI login yet: run the install command from the README again.');
   }
   if (!reply.token) throw new NotConnected(`The GitHub CLI gave no token: ${reply.error ?? 'run `gh auth login`'}.`);
   token = reply.token;
