@@ -1,0 +1,45 @@
+export interface Person {
+  login: string | null;
+  name: string;
+  avatarUrl: string | null;
+  url: string | null;
+  lines: number;
+  share: number;
+}
+
+export interface FileInsight {
+  path: string;
+  previousPath: string | null;
+  status: string;
+  additions: number;
+  deletions: number;
+  /** The pull request's own commits (merges left out) that touched the file. */
+  prCommits: number;
+  /** Commits that touched the file on the base branch within the window. */
+  traffic: number | null;
+  /** Median number of files changed by those commits. */
+  complexity: number | null;
+  /** Owners of the file's current lines on the base branch, by blame, or its recent authors where blame is empty. */
+  people: Person[] | null;
+  peopleBy: 'blame' | 'commits' | null;
+}
+
+export interface Insights {
+  owner: string;
+  repo: string;
+  number: number;
+  baseRef: string;
+  windowMonths: number;
+  prCommits: number;
+  additions: number;
+  deletions: number;
+  files: FileInsight[];
+  /** True when the pull request has more files than the insights cover. */
+  truncated: boolean;
+}
+
+export type InsightsResponse =
+  | { ok: true; insights: Insights }
+  | { ok: false; error: 'not-connected' | 'failed'; message?: string };
+
+export type Message = { type: 'insights'; owner: string; repo: string; number: number };

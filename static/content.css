@@ -1,0 +1,357 @@
+/* aigh: styled with GitHub's own Primer variables, so it follows the page's light, dark and high-contrast themes. */
+
+/* Changed words inside a changed line. */
+.aigh-word {
+  font-weight: 700;
+  border-radius: 3px;
+}
+[data-aigh-kind='del'] .aigh-word {
+  background-color: var(--diffBlob-deletionWord-bgColor, rgba(255, 129, 130, 0.4));
+}
+[data-aigh-kind='add'] .aigh-word {
+  background-color: var(--diffBlob-additionWord-bgColor, rgba(46, 160, 67, 0.4));
+}
+
+.aigh-panel {
+  margin: 0 0 16px;
+  border: 1px solid var(--borderColor-default, #d1d9e0);
+  border-radius: 6px;
+  background: var(--bgColor-default, #ffffff);
+  color: var(--fgColor-default, #1f2328);
+  font-size: 14px;
+  line-height: 20px;
+  overflow: hidden;
+}
+
+.aigh-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-height: 48px;
+  padding: 8px 16px 8px 8px;
+  background: var(--bgColor-muted, #f6f8fa);
+}
+.aigh-panel:has(.aigh-table, .aigh-note) .aigh-header {
+  border-bottom: 1px solid var(--borderColor-default, #d1d9e0);
+}
+.aigh-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.aigh-spacer {
+  flex: 1;
+}
+.aigh-muted {
+  color: var(--fgColor-muted, #59636e);
+  font-size: 12px;
+}
+.aigh-add {
+  color: var(--fgColor-success, #1a7f37);
+  font-weight: 600;
+}
+.aigh-del {
+  color: var(--fgColor-danger, #d1242f);
+  font-weight: 600;
+}
+.aigh-icon {
+  flex: none;
+  fill: currentColor;
+  vertical-align: text-bottom;
+}
+.aigh-flame {
+  color: var(--fgColor-severe, #bc4c00);
+}
+
+.aigh-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fgColor-muted, #59636e);
+  cursor: pointer;
+}
+.aigh-toggle:hover {
+  background: var(--control-transparent-bgColor-hover, rgba(208, 215, 222, 0.32));
+}
+.aigh-toggle[aria-expanded='false'] .aigh-icon {
+  transform: rotate(-90deg);
+}
+
+/* Primer's SegmentedControl, small. */
+.aigh-segmented {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--controlTrack-bgColor-rest, #e6eaef);
+}
+.aigh-segmented button {
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--fgColor-default, #1f2328);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.aigh-segmented button:hover {
+  background: var(--controlTrack-bgColor-hover, #dde2e8);
+}
+.aigh-segmented button[aria-pressed='true'] {
+  border-color: var(--controlKnob-borderColor-rest, #818b98);
+  background: var(--controlKnob-bgColor-rest, #ffffff);
+  font-weight: 600;
+}
+.aigh-toggle:focus-visible,
+.aigh-segmented button:focus-visible,
+.aigh-panel a:focus-visible {
+  outline: 2px solid var(--focus-outlineColor, #0969da);
+  outline-offset: -2px;
+}
+
+.aigh-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) 112px 56px 120px 84px 96px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--borderColor-muted, #d1d9e0b3);
+  font-size: 12px;
+}
+.aigh-row:hover:not(.aigh-head) {
+  background: var(--bgColor-muted, #f6f8fa);
+}
+.aigh-head {
+  border-top: 0;
+  padding-top: 10px;
+  padding-bottom: 6px;
+  color: var(--fgColor-muted, #59636e);
+  font-weight: 600;
+}
+.aigh-file {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.aigh-file a {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--fgColor-default, #1f2328);
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  line-height: 18px;
+}
+.aigh-file a:hover .aigh-name {
+  color: var(--fgColor-accent, #0969da);
+  text-decoration: underline;
+}
+.aigh-name,
+.aigh-dir {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aigh-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.aigh-dir {
+  color: var(--fgColor-muted, #59636e);
+  font-size: 11px;
+}
+.aigh-hot,
+.aigh-icon-slot {
+  display: inline-flex;
+  flex: none;
+  width: 16px;
+  color: var(--fgColor-severe, #bc4c00);
+}
+.aigh-lines,
+.aigh-commits,
+.aigh-traffic,
+.aigh-people {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.aigh-lines .aigh-add,
+.aigh-lines .aigh-del {
+  font-weight: 400;
+}
+.aigh-diffstat {
+  display: inline-flex;
+  gap: 1px;
+}
+.aigh-diffstat span {
+  width: 8px;
+  height: 8px;
+  background: var(--bgColor-neutral-muted, #818b981f);
+}
+.aigh-diffstat .aigh-block-add {
+  background: var(--bgColor-success-emphasis, #1f883d);
+}
+.aigh-diffstat .aigh-block-del {
+  background: var(--bgColor-danger-emphasis, #cf222e);
+}
+.aigh-bar {
+  flex: none;
+  width: 64px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--bgColor-neutral-muted, #818b981f);
+  overflow: hidden;
+}
+.aigh-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--fgColor-muted, #59636e);
+}
+.aigh-bar-hot {
+  background: var(--bgColor-severe-emphasis, #bc4c00);
+}
+
+/* Primer's Label. */
+.aigh-label {
+  font-family: var(--fontStack-sansSerif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid var(--borderColor-default, #d1d9e0);
+  border-radius: 999px;
+  color: var(--fgColor-muted, #59636e);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.aigh-label-small {
+  height: 16px;
+  padding: 0 5px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+}
+.aigh-label .aigh-icon {
+  width: 12px;
+  height: 12px;
+}
+.aigh-label-severe {
+  border-color: var(--borderColor-severe-emphasis, #bc4c00);
+  color: var(--fgColor-severe, #bc4c00);
+}
+.aigh-complexity-medium {
+  border-color: var(--borderColor-attention-emphasis, #9a6700);
+  color: var(--fgColor-attention, #9a6700);
+}
+.aigh-complexity-high {
+  border-color: var(--borderColor-severe-emphasis, #bc4c00);
+  background: var(--bgColor-severe-muted, #fff1e5);
+  color: var(--fgColor-severe, #bc4c00);
+}
+
+.aigh-faces {
+  display: inline-flex;
+}
+.aigh-face {
+  display: inline-flex;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--bgColor-default, #ffffff);
+}
+.aigh-face + .aigh-face {
+  margin-left: -4px;
+}
+.aigh-face img,
+.aigh-initials {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+.aigh-initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bgColor-neutral-emphasis, #59636e);
+  color: var(--fgColor-onEmphasis, #ffffff);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.aigh-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--borderColor-muted, #d1d9e0b3);
+  color: var(--fgColor-muted, #59636e);
+  font-size: 12px;
+}
+.aigh-legend b {
+  color: var(--fgColor-default, #1f2328);
+  font-weight: 600;
+}
+
+.aigh-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  color: var(--fgColor-muted, #59636e);
+  font-size: 13px;
+}
+.aigh-error {
+  color: var(--fgColor-danger, #d1242f);
+}
+.aigh-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--borderColor-default, #d1d9e0);
+  border-top-color: var(--fgColor-accent, #0969da);
+  border-radius: 50%;
+  animation: aigh-spin 0.8s linear infinite;
+}
+@keyframes aigh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The chips in each file's header. */
+.aigh-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+@media (max-width: 1011px) {
+  .aigh-row {
+    grid-template-columns: minmax(0, 1fr) 112px 120px;
+  }
+  .aigh-row > :nth-child(3),
+  .aigh-row > :nth-child(5),
+  .aigh-row > :nth-child(6) {
+    display: none;
+  }
+  .aigh-window {
+    display: none;
+  }
+}

@@ -1,0 +1,4 @@
+node_modules
+dist
+.env
+host/gh-token.sh

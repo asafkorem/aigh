@@ -1,0 +1,27 @@
+{
+  "name": "aigh",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Review insights on GitHub pull requests: word diffs, hotspots, complexity and owners.",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "connect": "node scripts/connect.mjs",
+    "snapshots": "node scripts/snapshots.mjs",
+    "icons": "node scripts/icons.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "diff": "^9.0.0"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.0",
+    "esbuild": "^0.28.0",
+    "happy-dom": "^21.0.0",
+    "playwright": "^1.65.2",
+    "typescript": "^5.9.0",
+    "vitest": "^4.1.0"
+  }
+}
