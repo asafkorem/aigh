@@ -45,8 +45,10 @@ const SORTS: { key: SortKey; label: string }[] = [
 ];
 
 export interface PanelState {
-  status: 'loading' | 'ready' | 'not-connected' | 'failed';
+  status: 'loading' | 'ready' | 'not-connected' | 'signed-out' | 'signing-in' | 'failed';
   insights?: Insights;
+  /** While signing in: the code to confirm on GitHub. */
+  signIn?: { userCode: string; verificationUri: string };
   message?: string;
   sort: SortKey;
   collapsed: boolean;
@@ -57,6 +59,9 @@ export interface PanelActions {
   sortBy(key: SortKey): void;
   toggle(): void;
   ask(file: FileInsight, button: HTMLElement): void;
+  signIn(): void;
+  /** Copies the sign-in code and opens GitHub's page to confirm it. */
+  confirmOnGitHub(): void;
 }
 
 export function panel(state: PanelState, actions: PanelActions): HTMLElement {
@@ -119,11 +124,32 @@ function body(state: PanelState, actions: PanelActions): Child {
       return h('div', { class: 'aigh-note' }, h('span', { class: 'aigh-spinner', 'aria-hidden': 'true' }), 'Reading each file’s history, co-changes and blame…');
     case 'not-connected':
       return h('div', { class: 'aigh-note' }, `${state.message} Word diffs and moved code work without it.`);
+    case 'signed-out':
+      return h(
+        'div',
+        { class: 'aigh-note' },
+        h('span', {}, `${state.message} Word diffs and moved code work without it.`),
+        button('Sign in with GitHub', actions.signIn),
+      );
+    case 'signing-in':
+      return h(
+        'div',
+        { class: 'aigh-note' },
+        h('span', { class: 'aigh-spinner', 'aria-hidden': 'true' }),
+        h('span', {}, 'Confirm the code ', h('code', { class: 'aigh-code' }, state.signIn?.userCode ?? ''), ' on GitHub to sign in.'),
+        button('Copy code and open GitHub', actions.confirmOnGitHub, 'aigh-button-primary'),
+      );
     case 'failed':
-      return h('div', { class: 'aigh-note aigh-error' }, `Could not load the insights: ${state.message ?? 'unknown error'}`);
+      return h('div', { class: 'aigh-note aigh-error' }, state.message ?? 'Something went wrong.');
     case 'ready':
       return table(state, actions);
   }
+}
+
+function button(label: string, onClick: () => void, variant = ''): HTMLElement {
+  const element = h('button', { type: 'button', class: `aigh-button aigh-button-small ${variant}`.trim() }, label);
+  element.addEventListener('click', onClick);
+  return element;
 }
 
 function sorted(files: FileInsight[], key: SortKey): FileInsight[] {

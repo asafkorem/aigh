@@ -320,6 +320,19 @@
   color: var(--fgColor-muted, #59636e);
   font-size: 13px;
 }
+.aigh-note .aigh-button {
+  flex: none;
+  margin-left: auto;
+}
+.aigh-code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--bgColor-neutral-muted, #818b981f);
+  color: var(--fgColor-default, #1f2328);
+  font-family: var(--fontStack-monospace, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
 .aigh-error {
   color: var(--fgColor-danger, #d1242f);
 }

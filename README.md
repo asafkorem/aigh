@@ -109,9 +109,9 @@ The extension reads GitHub as you, with the GitHub CLI's token, so there is no s
 
 ## Privacy
 
-- No server, no account, no OAuth app. The extension talks to `api.github.com` only, as you.
+- No server. The extension talks to GitHub only, as you.
 - It reads, except for one write: the comment you post from **Ask for review**.
-- Your token comes from `gh auth token` on your machine and stays in the extension's service worker; GitHub's pages never see it.
+- Your token comes from `gh auth token` on your machine, or from signing in with GitHub in the Chrome Web Store's build, and stays in the extension; GitHub's pages never see it.
 - Results are cached for the browser session, per pull request and head commit.
 
 ## How it works
@@ -125,6 +125,7 @@ The extension reads GitHub as you, with the GitHub CLI's token, so there is no s
 | History, co-change and blame, from GitHub's REST and GraphQL APIs | [`src/insights.ts`](src/insights.ts), [`src/metrics.ts`](src/metrics.ts) |
 | The panel and chips | [`src/ui.ts`](src/ui.ts), [`static/content.css`](static/content.css) |
 | The token, through the GitHub CLI | [`src/background.ts`](src/background.ts), [`host/gh-token.sh`](host/gh-token.sh), [`install.sh`](install.sh) |
+| The token, by signing in with GitHub (the store's build) | [`src/sign-in.ts`](src/sign-in.ts) |
 
 GitHub blames very large files as empty; for those, **Owners** shows the file's recent commit authors instead, and says so on hover. Pull requests with more than 300 files get insights for the first 300.
 
@@ -141,6 +142,7 @@ pnpm typecheck
 pnpm snapshots   # retake docs/*.png on public pull requests, light and dark
 pnpm icons       # redraw the icon
 pnpm release     # publish dist as the release install.sh downloads (bump the version first)
+pnpm store       # store/*.png and aigh-store.zip for the Chrome Web Store; store/listing.md says what goes where
 ```
 
 ## Roadmap

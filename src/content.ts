@@ -1,6 +1,6 @@
 import { movedLines, repeatedLines } from './blocks';
 import { changeRuns, changedLines, fileAnchor, fileHeaders, openFoldButton, panelAnchor } from './dom';
-import type { CommentResponse, FileInsight, InsightsResponse, Message } from './types';
+import type { CommentResponse, FileInsight, InsightsResponse, Message, SignInPoll, SignInStart } from './types';
 import { type PanelActions, type PanelState, type SortKey, askDialog, chips, panel } from './ui';
 import { markSpans, wordDiff } from './word-diff';
 
@@ -26,19 +26,14 @@ function pullRequest(): { owner: string; repo: string; number: number } | null {
 }
 
 async function load(owner: string, repo: string, number: number, key: string): Promise<void> {
-  const message: Message = { type: 'insights', owner, repo, number };
-  let response: InsightsResponse;
-  try {
-    response = await chrome.runtime.sendMessage(message);
-  } catch (error) {
-    response = { ok: false, error: 'failed', message: String(error) };
-  }
+  const response = await send<InsightsResponse>({ type: 'insights', owner, repo, number });
   if (key !== pageKey) return;
   if (response.ok) {
     const anchors = new Map(await Promise.all(response.insights.files.map(async (f) => [f.path, await fileAnchor(f.path)] as const)));
     state = { ...state, status: 'ready', insights: response.insights, anchors };
   } else {
-    state = { ...state, status: response.error, message: response.message };
+    const message = response.error === 'failed' ? `Could not load the insights: ${response.message ?? 'unknown error'}` : response.message;
+    state = { ...state, status: response.error, message };
   }
   renderPanel();
 }
@@ -58,7 +53,52 @@ const actions: PanelActions = {
   ask(file, button) {
     openDialog(file, button);
   },
+  signIn() {
+    void signIn();
+  },
+  confirmOnGitHub() {
+    if (!state.signIn) return;
+    void navigator.clipboard.writeText(state.signIn.userCode).catch(() => undefined);
+    window.open(state.signIn.verificationUri, '_blank');
+  },
 };
+
+/** Signs in with GitHub: shows the code to confirm there, then waits for GitHub and loads the insights. */
+async function signIn(): Promise<void> {
+  const key = pageKey;
+  const pr = pullRequest();
+  const started = await send<SignInStart>({ type: 'sign-in' });
+  if (key !== pageKey || !pr) return;
+  if (!started.ok) {
+    state = { ...state, status: 'failed', message: `Could not sign in: ${started.message}` };
+    renderPanel();
+    return;
+  }
+  state = { ...state, status: 'signing-in', signIn: started };
+  renderPanel();
+  let interval = started.interval;
+  for (;;) {
+    await new Promise((resolve) => setTimeout(resolve, interval * 1000));
+    if (key !== pageKey) return;
+    const poll = await send<SignInPoll>({ type: 'sign-in-poll', interval });
+    if (poll.status === 'pending') {
+      interval = poll.interval;
+      continue;
+    }
+    state = poll.status === 'done' ? { ...state, status: 'loading', signIn: undefined } : { ...state, status: 'failed', message: `Could not sign in: ${poll.message}` };
+    renderPanel();
+    if (poll.status === 'done' && key) void load(pr.owner, pr.repo, pr.number, key);
+    return;
+  }
+}
+
+async function send<T>(message: Message): Promise<T> {
+  try {
+    return await chrome.runtime.sendMessage(message);
+  } catch (error) {
+    return { ok: false, status: 'failed', error: 'failed', message: String(error) } as T;
+  }
+}
 
 function closeDialog(): void {
   dialogEl?.remove();
@@ -80,14 +120,7 @@ function openDialog(file: FileInsight, button: HTMLElement): void {
   const insights = state.insights;
   if (!pr || !insights) return;
   closeDialog();
-  const post = async (body: string): Promise<CommentResponse> => {
-    const message: Message = { type: 'comment', owner: pr.owner, repo: pr.repo, number: pr.number, body };
-    try {
-      return await chrome.runtime.sendMessage(message);
-    } catch (error) {
-      return { ok: false, error: 'failed', message: String(error) };
-    }
-  };
+  const post = (body: string) => send<CommentResponse>({ type: 'comment', owner: pr.owner, repo: pr.repo, number: pr.number, body });
   dialogEl = askDialog(file, insights, post, closeDialog);
   document.body.append(dialogEl);
   const rect = button.getBoundingClientRect();

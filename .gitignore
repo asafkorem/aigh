@@ -2,3 +2,5 @@ node_modules
 dist
 .env
 aigh.zip
+dist-store
+aigh-store.zip

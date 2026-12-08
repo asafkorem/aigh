@@ -45,12 +45,19 @@ export interface Insights {
   viewer: string;
 }
 
-export type InsightsResponse =
-  | { ok: true; insights: Insights }
-  | { ok: false; error: 'not-connected' | 'failed'; message?: string };
+/** not-connected: no GitHub CLI login reached the extension; signed-out: the same, and signing in with GitHub is offered. */
+export type ErrorKind = 'not-connected' | 'signed-out' | 'failed';
 
-export type CommentResponse = { ok: true; url: string } | { ok: false; error: 'not-connected' | 'failed'; message?: string };
+export type InsightsResponse = { ok: true; insights: Insights } | { ok: false; error: ErrorKind; message?: string };
+
+export type CommentResponse = { ok: true; url: string } | { ok: false; error: ErrorKind; message?: string };
+
+export type SignInStart = { ok: true; userCode: string; verificationUri: string; interval: number } | { ok: false; message: string };
+
+export type SignInPoll = { status: 'pending'; interval: number } | { status: 'done' } | { status: 'failed'; message: string };
 
 export type Message =
   | { type: 'insights'; owner: string; repo: string; number: number }
-  | { type: 'comment'; owner: string; repo: string; number: number; body: string };
+  | { type: 'comment'; owner: string; repo: string; number: number; body: string }
+  | { type: 'sign-in' }
+  | { type: 'sign-in-poll'; interval: number };
