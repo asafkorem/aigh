@@ -42,7 +42,7 @@ Sign in with GitHub once. aigh reads GitHub's API with your account and keeps yo
 | Remote code | No: all code is in the package. |
 | Data collected | Authentication information: the GitHub token, kept in the extension to call GitHub's API. Website content: GitHub pages' diffs, read in the page to mark changed words and moved code. |
 | Certifications | Not sold or transferred to third parties; used only for the single purpose; not used for creditworthiness or lending. |
-| Privacy policy URL | the public URL of `privacy.md` |
+| Privacy policy URL | https://gist.github.com/asafkorem/feb156e03ef5a40d744a2a1ab56e2834 (`privacy.md`, published as a public gist: update both together) |
 
 ## Distribution
 
