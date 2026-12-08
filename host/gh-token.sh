@@ -1,13 +1,10 @@
 #!/bin/sh
 # Chrome's native messaging host: answers the extension with the GitHub CLI's token for github.com.
-# Chrome starts it per message; each message is a 4-byte little-endian length, then that many bytes of JSON.
+# Chrome starts it per message and reads one reply: a 4-byte little-endian length, then that many bytes of JSON.
+# The request is never read: there is one question, and reading stdin would wait on a pipe Chrome keeps open.
 
 # Browsers start hosts with a bare PATH: add where gh is usually installed.
 PATH="/opt/homebrew/bin:/usr/local/bin:/home/linuxbrew/.linuxbrew/bin:$HOME/.local/bin:$HOME/bin:$PATH"
-
-# Read the request; its content does not matter, there is one question.
-length=$(head -c 4 | od -An -tu4 | tr -d ' \n')
-[ -n "$length" ] && head -c "$length" >/dev/null
 
 if token=$(gh auth token --hostname github.com 2>/dev/null) && [ -n "$token" ]; then
   body="{\"token\":\"$token\"}"

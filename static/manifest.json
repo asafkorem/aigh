@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "aigh",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Review what changed, not what moved: word diffs, hotspots, complexity and owners on every GitHub pull request.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsmOgVaIdd/u0QhLMCSXTL7fA+yW+QYk823VtRHxA/iMAT4L9U9ROct+OiEvr6ZdK/DBZxpPHjMwzCSOF4rd2BG31h5kG6b0SWJ9Fc2lxdtSH+BlMnWXDbV/oN7DIiHR8AJl/FfX+yv6D582Eu3fGE0Tf/+qAShlxZUzwUiw31ZUBbeCat4YaFXgNOCQ+H7iUNYcKUHiq8rmpzejPDRgYXUbIzraaXe2NnIuy5CTvabDwYc7H3VS3ALU31dBsQ0h1F/HMQCSPzpyQrjAw9GjBf50Oye4oN7bFx2gdeFACEVYsMR48wPeSv4cwnWZuFGfSXEB7hyLvJv/PknDLbgOPUwIDAQAB",
   "permissions": [
