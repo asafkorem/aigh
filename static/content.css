@@ -119,7 +119,7 @@
 
 .aigh-row {
   display: grid;
-  grid-template-columns: minmax(180px, 1fr) 112px 56px 120px 84px 96px;
+  grid-template-columns: minmax(180px, 1fr) 112px 56px 120px 84px 124px;
   align-items: center;
   gap: 12px;
   padding: 8px 16px;
@@ -252,6 +252,11 @@
   width: 12px;
   height: 12px;
 }
+.aigh-label-attention {
+  border-color: var(--borderColor-attention-emphasis, #9a6700);
+  background: var(--bgColor-attention-muted, #fff8c5);
+  color: var(--fgColor-attention, #9a6700);
+}
 .aigh-label-severe {
   border-color: var(--borderColor-severe-emphasis, #bc4c00);
   color: var(--fgColor-severe, #bc4c00);
@@ -332,6 +337,217 @@
   }
 }
 
+/* Review order's sections. */
+.aigh-section {
+  padding: 6px 16px;
+  border-top: 1px solid var(--borderColor-muted, #d1d9e0b3);
+  background: var(--bgColor-muted, #f6f8fa);
+  font-size: 12px;
+}
+.aigh-section > span {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.aigh-section b {
+  font-weight: 600;
+}
+
+.aigh-owners {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.aigh-ask {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fgColor-muted, #59636e);
+  cursor: pointer;
+}
+.aigh-ask:hover {
+  background: var(--control-transparent-bgColor-hover, rgba(208, 215, 222, 0.32));
+  color: var(--fgColor-accent, #0969da);
+}
+
+/* Primer's Button. */
+.aigh-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--button-default-borderColor-rest, #d1d9e0);
+  border-radius: 6px;
+  background: var(--button-default-bgColor-rest, #f6f8fa);
+  color: var(--button-default-fgColor-rest, #25292e);
+  font-family: var(--fontStack-sansSerif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.aigh-button:hover {
+  background: var(--button-default-bgColor-hover, #eff2f5);
+}
+.aigh-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.aigh-button-primary {
+  border-color: var(--button-primary-borderColor-rest, #1f883d);
+  background: var(--button-primary-bgColor-rest, #1f883d);
+  color: var(--button-primary-fgColor-rest, #ffffff);
+}
+.aigh-button-primary:hover {
+  background: var(--button-primary-bgColor-hover, #1c8139);
+}
+.aigh-button-small {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+.aigh-button .aigh-icon {
+  width: 14px;
+  height: 14px;
+  color: var(--fgColor-muted, #59636e);
+}
+.aigh-button:focus-visible,
+.aigh-ask:focus-visible,
+.aigh-choice:focus-visible {
+  outline: 2px solid var(--focus-outlineColor, #0969da);
+  outline-offset: -2px;
+}
+
+/* The Ask for review dialog: Primer's Overlay. */
+.aigh-overlay {
+  position: absolute;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 400px;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1px solid var(--borderColor-default, #d1d9e0);
+  border-radius: 12px;
+  background: var(--overlay-bgColor, #ffffff);
+  box-shadow: var(--shadow-floating-large, 0 8px 24px rgba(140, 149, 159, 0.2));
+  color: var(--fgColor-default, #1f2328);
+  font-family: var(--fontStack-sansSerif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif);
+  font-size: 14px;
+  line-height: 20px;
+}
+.aigh-overlay-title {
+  font-weight: 600;
+}
+.aigh-overlay code {
+  padding: 1px 4px;
+  border-radius: 6px;
+  background: var(--bgColor-neutral-muted, #818b981f);
+  font-size: 12px;
+}
+.aigh-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.aigh-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.aigh-choice:hover {
+  background: var(--control-transparent-bgColor-hover, rgba(208, 215, 222, 0.32));
+}
+.aigh-choice[aria-checked='true'] {
+  border-color: var(--borderColor-accent-emphasis, #0969da);
+  background: var(--bgColor-accent-muted, #ddf4ff);
+}
+.aigh-choice img {
+  border-radius: 50%;
+}
+.aigh-choice-name {
+  flex: 1;
+  font-weight: 600;
+}
+.aigh-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 96px;
+  padding: 8px 12px;
+  border: 1px solid var(--borderColor-default, #d1d9e0);
+  border-radius: 6px;
+  background: var(--bgColor-default, #ffffff);
+  color: var(--fgColor-default, #1f2328);
+  font: inherit;
+  font-size: 13px;
+  resize: vertical;
+}
+.aigh-textarea:focus {
+  border-color: var(--borderColor-accent-emphasis, #0969da);
+  outline: 1px solid var(--borderColor-accent-emphasis, #0969da);
+}
+.aigh-overlay-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.aigh-overlay-actions .aigh-muted,
+.aigh-overlay-actions .aigh-error {
+  font-size: 12px;
+}
+
+/* Code the pull request only moved: dimmed. Code it adds twice: marked on the edge. */
+td[data-aigh-block^='moved'] {
+  opacity: 0.5;
+}
+td[data-aigh-block^='repeated'] {
+  box-shadow: inset 3px 0 0 var(--borderColor-attention-emphasis, #9a6700);
+}
+td[data-aigh-block$='-start'] {
+  position: relative;
+}
+td[data-aigh-block$='-start']::after {
+  position: absolute;
+  top: 2px;
+  right: 8px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-family: var(--fontStack-sansSerif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+}
+td[data-aigh-block='moved-start']::after {
+  content: 'Moved';
+  border: 1px solid var(--borderColor-default, #d1d9e0);
+  background: var(--bgColor-default, #ffffff);
+  color: var(--fgColor-muted, #59636e);
+}
+td[data-aigh-block='repeated-start']::after {
+  content: 'Repeated';
+  border: 1px solid var(--borderColor-attention-emphasis, #9a6700);
+  background: var(--bgColor-attention-muted, #fff8c5);
+  color: var(--fgColor-attention, #9a6700);
+}
+
 /* The chips in each file's header. */
 .aigh-chips {
   display: inline-flex;
@@ -349,9 +565,6 @@
   .aigh-row > :nth-child(3),
   .aigh-row > :nth-child(5),
   .aigh-row > :nth-child(6) {
-    display: none;
-  }
-  .aigh-window {
     display: none;
   }
 }

@@ -1,5 +1,6 @@
 import { type GitHub, mapLimit } from './github';
 import { type BlameRange, type HistoryNode, authors, complexity, countCommitsPerFile, owners } from './metrics';
+import { fileKind, typicalAdditions, unrelatedFiles } from './review';
 import type { FileInsight, Insights, Person } from './types';
 
 export const WINDOW_MONTHS = 6;
@@ -12,6 +13,7 @@ const BLAME_BATCH = 2;
 interface Pull {
   base: { ref: string };
   head: { sha: string };
+  user: { login: string };
 }
 interface PullFile {
   filename: string;
@@ -34,10 +36,11 @@ export async function headSha(gh: GitHub, owner: string, repo: string, number: n
 
 export async function loadInsights(gh: GitHub, owner: string, repo: string, number: number): Promise<Insights> {
   const base = `/repos/${owner}/${repo}`;
-  const [pull, files, commits] = await Promise.all([
+  const [pull, files, commits, viewer] = await Promise.all([
     gh.rest<Pull>(`${base}/pulls/${number}`),
     gh.restPages<PullFile>(`${base}/pulls/${number}/files?per_page=100`, 3000),
     gh.restPages<PullCommit>(`${base}/pulls/${number}/commits?per_page=100`, 250),
+    gh.rest<{ login: string }>('/user'),
   ]);
   const ownCommits = commits.filter((c) => c.parents.length === 1);
   const commitFiles = await mapLimit(ownCommits, 6, async (c) => {
@@ -56,6 +59,7 @@ export async function loadInsights(gh: GitHub, owner: string, repo: string, numb
     fileBlame(gh, owner, repo, pull.base.ref, basePaths),
   ]);
 
+  const unrelated = unrelatedFiles(new Map([...history].map(([path, h]) => [path, h.nodes.map((n) => n.oid)])));
   const insightFiles: FileInsight[] = shown.map((f) => {
     const basePath = f.status === 'added' ? null : (f.previous_filename ?? f.filename);
     const past = basePath ? history.get(basePath) : undefined;
@@ -72,6 +76,8 @@ export async function loadInsights(gh: GitHub, owner: string, repo: string, numb
       complexity: past ? complexity(past.nodes) : null,
       people: blamed?.length ? blamed : recent,
       peopleBy: blamed?.length ? 'blame' : recent ? 'commits' : null,
+      kind: fileKind(f.filename),
+      unrelated: basePath ? unrelated.has(basePath) : false,
     };
   });
   return {
@@ -85,17 +91,20 @@ export async function loadInsights(gh: GitHub, owner: string, repo: string, numb
     deletions: files.reduce((sum, f) => sum + f.deletions, 0),
     files: insightFiles,
     truncated: files.length > shown.length,
+    typicalAdditions: typicalAdditions([...history.values()].flatMap((h) => h.nodes)),
+    author: pull.user.login,
+    viewer: viewer.login,
   };
 }
 
 interface History {
   totalCount: number;
-  nodes: HistoryNode[];
+  nodes: (HistoryNode & { oid: string; additions: number })[];
 }
 
 function fileHistory(gh: GitHub, owner: string, repo: string, rev: string, paths: string[], since: Date) {
   return perPath<History>(gh, owner, repo, rev, paths, HISTORY_BATCH, since, (i) =>
-    `f${i}: history(path: $p${i}, since: $since, first: 30) { totalCount nodes { changedFilesIfAvailable parents { totalCount } author { name user { login avatarUrl url } } } }`,
+    `f${i}: history(path: $p${i}, since: $since, first: 100) { totalCount nodes { oid additions changedFilesIfAvailable parents { totalCount } author { name user { login avatarUrl url } } } }`,
   );
 }
 

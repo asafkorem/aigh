@@ -1,6 +1,6 @@
 import { GitHub, SignedOut } from './github';
 import { headSha, loadInsights } from './insights';
-import type { Insights, InsightsResponse, Message } from './types';
+import type { CommentResponse, Insights, InsightsResponse, Message } from './types';
 
 /** The native messaging host `pnpm connect` registers: it answers with the GitHub CLI's token. */
 const HOST = 'com.aigh.gh';
@@ -24,16 +24,25 @@ async function githubToken(): Promise<string> {
 }
 
 chrome.runtime.onMessage.addListener((message: Message, _sender, sendResponse) => {
-  if (message.type !== 'insights') return false;
-  insights(message.owner, message.repo, message.number).then(sendResponse, (error: unknown) =>
+  const work = message.type === 'insights' ? insights(message.owner, message.repo, message.number) : comment(message);
+  work.then(sendResponse, (error: unknown) =>
     sendResponse({
       ok: false,
       error: error instanceof NotConnected ? 'not-connected' : 'failed',
       message: error instanceof Error ? error.message : String(error),
-    } satisfies InsightsResponse),
+    } satisfies InsightsResponse | CommentResponse),
   );
   return true;
 });
+
+/** Posts a comment on the pull request as you, after you confirmed its text on the page. */
+async function comment(message: Extract<Message, { type: 'comment' }>): Promise<CommentResponse> {
+  const gh = new GitHub(await githubToken());
+  const posted = await gh.post<{ html_url: string }>(`/repos/${message.owner}/${message.repo}/issues/${message.number}/comments`, {
+    body: message.body,
+  });
+  return { ok: true, url: posted.html_url };
+}
 
 async function insights(owner: string, repo: string, number: number, retried = false): Promise<InsightsResponse> {
   const gh = new GitHub(await githubToken());

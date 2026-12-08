@@ -22,6 +22,9 @@ export interface FileInsight {
   /** Owners of the file's current lines on the base branch, by blame, or its recent authors where blame is empty. */
   people: Person[] | null;
   peopleBy: 'blame' | 'commits' | null;
+  kind: 'source' | 'test' | 'generated';
+  /** Never changed in one commit with the pull request's other files, while they changed together. */
+  unrelated: boolean;
 }
 
 export interface Insights {
@@ -36,10 +39,18 @@ export interface Insights {
   files: FileInsight[];
   /** True when the pull request has more files than the insights cover. */
   truncated: boolean;
+  /** Median lines added by recent commits to these files. */
+  typicalAdditions: number | null;
+  author: string;
+  viewer: string;
 }
 
 export type InsightsResponse =
   | { ok: true; insights: Insights }
   | { ok: false; error: 'not-connected' | 'failed'; message?: string };
 
-export type Message = { type: 'insights'; owner: string; repo: string; number: number };
+export type CommentResponse = { ok: true; url: string } | { ok: false; error: 'not-connected' | 'failed'; message?: string };
+
+export type Message =
+  | { type: 'insights'; owner: string; repo: string; number: number }
+  | { type: 'comment'; owner: string; repo: string; number: number; body: string };

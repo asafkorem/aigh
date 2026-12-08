@@ -36,11 +36,47 @@ A panel above the diff lists every changed file with what a reviewer needs to tr
 | **Complexity** | How entangled it is | The median number of files changed together with it, per commit |
 | **Owners** | Who to ask | Avatars of the people who own its lines today, by `git blame`, linked to their profiles |
 
-A 🔥 **hotspot** is a file that changes often and drags many files with it (20+ commits, 10+ co-changed files): the place a subtle bug costs most. Sort by traffic, complexity, lines or path, and click a file to jump to it.
+A 🔥 **hotspot** is a file that changes often and drags many files with it (20+ commits, 10+ co-changed files): the place a subtle bug costs most. Click a file to jump to it.
+
+### Review order: read this first
+
+Files come in the order to review them, not alphabetically:
+
+| Section | What goes there |
+|---|---|
+| **Start here** | Hotspots, and files outside the change's usual scope |
+| **Then** | The rest of the code, prompts and docs, busiest and most entangled first |
+| **Tests** | Read against the code they check |
+| **Generated** | Lockfiles, snapshots, build output: folded in the diff so they don't eat your attention |
+
+Sort by traffic, complexity, lines or path instead with one click.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/panel-dark.png">
   <img src="docs/panel.png" alt="The Review insights panel: nine files with their lines, commits, traffic bars, complexity labels and owners' avatars; three marked as hotspots">
+</picture>
+
+### Signals against agent bloat
+
+Agents produce large, plausible pull requests. These flags tell a reviewer where the size and scope came from:
+
+- **Unrelated** marks a file that, in its last 100 commits, never changed in one commit with any other file of the pull request, while those files did change together. It is likely outside the change's scope.
+- **N× the usual size** appears next to the totals when the pull request adds at least 3 times the lines that recent commits to the same files added (median, from 100 lines up).
+- **Moved** code is dimmed in the diff: blocks of 3 or more lines the pull request removed in one place and added, unchanged or only re-indented, in another. A reshuffle no longer reads like a rewrite.
+- **Repeated** code is marked on its edge: blocks of 3 or more lines the pull request adds more than once.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/moved-dark.png">
+  <img src="docs/moved.png" alt="Tests moved to another crate: the added lines dimmed and marked Moved">
+</picture>
+
+### Ask the owner
+
+Every file with owners has an **Ask for review** button. It opens a comment that mentions the person who knows the file best, with their share of it; pick another owner, edit the text, and post it to the pull request as you. Nothing is posted until you press **Comment**. The author and you are left out of the list.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/ask-dark.png">
+  <img src="docs/ask.png" alt="The Ask for review dialog: four owners with their share of the file's recent commits, the first chosen, and a prefilled comment mentioning them">
 </picture>
 
 ### The same facts on every file
@@ -49,7 +85,7 @@ Each file's header carries its numbers too, so they are there when you reach it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/file-header-dark.png">
-  <img src="docs/file-header.png" alt="A file header with chips: 1 of 1 commits, 2× in 6 mo, moves with 17 files, and the owner's avatar">
+  <img src="docs/file-header.png" alt="A file header with chips: 1 of 1 commits, 2× in 6 mo, moves with 17 files, the owner's avatar and an Ask for review button">
 </picture>
 
 ## Install
@@ -71,6 +107,7 @@ Then open `chrome://extensions`, turn on **Developer mode**, choose **Load unpac
 ## Privacy
 
 - No server, no account, no OAuth app. The extension talks to `api.github.com` only, as you.
+- It reads, except for one write: the comment you post from **Ask for review**.
 - Your token comes from `gh auth token` on your machine and stays in the extension's service worker; GitHub's pages never see it.
 - Results are cached for the browser session, per pull request and head commit.
 
@@ -80,6 +117,8 @@ Then open `chrome://extensions`, turn on **Developer mode**, choose **Load unpac
 |---|---|
 | Finding GitHub's diff, file headers and changed lines | [`src/dom.ts`](src/dom.ts) |
 | Word diff: blocks of removed and added lines, marked without touching syntax highlighting | [`src/word-diff.ts`](src/word-diff.ts) |
+| Moved and repeated blocks | [`src/blocks.ts`](src/blocks.ts) |
+| Review order, scope creep and the bloat baseline | [`src/review.ts`](src/review.ts) |
 | History, co-change and blame, from GitHub's REST and GraphQL APIs | [`src/insights.ts`](src/insights.ts), [`src/metrics.ts`](src/metrics.ts) |
 | The panel and chips | [`src/ui.ts`](src/ui.ts), [`static/content.css`](static/content.css) |
 | The token, through the GitHub CLI | [`src/background.ts`](src/background.ts), [`host/gh-token.mjs`](host/gh-token.mjs) |
@@ -96,18 +135,12 @@ pnpm snapshots   # retake docs/*.png on public pull requests, light and dark
 pnpm icons       # redraw the icon
 ```
 
-## Roadmap: reviewing agents' work
+## Roadmap
 
-The next features aim at what agents add to pull requests: bloat, drift and confident noise.
-
-- **Scope creep**: flag files that never changed together with the rest of the pull request in the repository's history.
-- **Read this first**: an order for the review, hotspots and core code first, generated files and snapshots folded last.
-- **Moved, not changed**: dim blocks that only moved, so a reshuffle doesn't look like a rewrite.
-- **Bloat check**: net lines added against what changes to these files usually take; new code that repeats code already in the repository.
 - **Instruction diff for prompts**: list the rules a prompt gained or lost (never, always, must) above the file.
 - **Tests that didn't move**: source files that changed while their tests stayed the same.
 - **Agent share**: how much of each file's change came from commits with an AI co-author trailer.
-- **Ask the owner**: when a hotspot has one or two owners, suggest them as reviewers.
+- **Copies of existing code**: added blocks that repeat code already in the repository, not only within the pull request.
 
 ## Credits
 

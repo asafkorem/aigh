@@ -68,6 +68,30 @@ export function changeRuns(root: ParentNode): Run[] {
   return runs;
 }
 
+export interface ChangedLine extends DiffLine {
+  /** The file's diff the line belongs to. */
+  file: string;
+}
+
+const tableIds = new WeakMap<Element, string>();
+
+/** Every removed and added line on the page, in order, with the file it belongs to. */
+export function changedLines(root: ParentNode): ChangedLine[] {
+  const lines: ChangedLine[] = [];
+  for (const row of root.querySelectorAll('tr')) {
+    const table = row.closest('table');
+    if (!table) continue;
+    if (!tableIds.has(table)) tableIds.set(table, table.getAttribute('data-diff-anchor') ?? `table-${Math.random()}`);
+    for (const line of linesOfRow(row)) if (line.kind !== 'ctx') lines.push({ ...line, file: tableIds.get(table) as string });
+  }
+  return lines;
+}
+
+/** The classic header's button that folds a file's diff, when the diff is open. */
+export function openFoldButton(header: FileHeader): HTMLButtonElement | null {
+  return header.element.closest('.file-header')?.querySelector<HTMLButtonElement>('button.js-details-target[aria-expanded="true"]') ?? null;
+}
+
 export interface FileHeader {
   element: HTMLElement;
   /** Chips go inside the classic header's info row, and right after the React header's title. */

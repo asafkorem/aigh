@@ -9,6 +9,10 @@ export class GitHub {
     return (await this.request(path)).json();
   }
 
+  async post<T>(path: string, body: unknown): Promise<T> {
+    return (await this.request(path, { method: 'POST', body: JSON.stringify(body) })).json();
+  }
+
   /** Follows the Link header's next pages until `max` items. */
   async restPages<T>(path: string, max: number): Promise<T[]> {
     const items: T[] = [];

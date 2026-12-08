@@ -1,6 +1,7 @@
-import { changeRuns, fileAnchor, fileHeaders, panelAnchor } from './dom';
-import type { InsightsResponse, Message } from './types';
-import { type PanelState, type SortKey, chips, panel } from './ui';
+import { movedLines, repeatedLines } from './blocks';
+import { changeRuns, changedLines, fileAnchor, fileHeaders, openFoldButton, panelAnchor } from './dom';
+import type { CommentResponse, FileInsight, InsightsResponse, Message } from './types';
+import { type PanelActions, type PanelState, type SortKey, askDialog, chips, panel } from './ui';
 import { markSpans, wordDiff } from './word-diff';
 
 const COLLAPSED_KEY = 'aigh:collapsed';
@@ -8,13 +9,15 @@ const COLLAPSED_KEY = 'aigh:collapsed';
 let pageKey: string | null = null;
 let state: PanelState = freshState();
 let panelEl: HTMLElement | null = null;
+let dialogEl: HTMLElement | null = null;
+const folded = new Set<string>();
 
 function freshState(): PanelState {
   let collapsed = false;
   try {
     collapsed = localStorage.getItem(COLLAPSED_KEY) === '1';
   } catch {}
-  return { status: 'loading', sort: 'traffic', collapsed, anchors: new Map() };
+  return { status: 'loading', sort: 'order', collapsed, anchors: new Map() };
 }
 
 function pullRequest(): { owner: string; repo: string; number: number } | null {
@@ -40,7 +43,7 @@ async function load(owner: string, repo: string, number: number, key: string): P
   renderPanel();
 }
 
-const actions = {
+const actions: PanelActions = {
   sortBy(sort: SortKey) {
     state = { ...state, sort };
     renderPanel();
@@ -52,7 +55,49 @@ const actions = {
     } catch {}
     renderPanel();
   },
+  ask(file, button) {
+    openDialog(file, button);
+  },
 };
+
+function closeDialog(): void {
+  dialogEl?.remove();
+  dialogEl = null;
+  document.removeEventListener('mousedown', onOutside, true);
+  document.removeEventListener('keydown', onEscape, true);
+}
+
+function onOutside(event: MouseEvent): void {
+  if (dialogEl && !dialogEl.contains(event.target as Node)) closeDialog();
+}
+
+function onEscape(event: KeyboardEvent): void {
+  if (event.key === 'Escape') closeDialog();
+}
+
+function openDialog(file: FileInsight, button: HTMLElement): void {
+  const pr = pullRequest();
+  const insights = state.insights;
+  if (!pr || !insights) return;
+  closeDialog();
+  const post = async (body: string): Promise<CommentResponse> => {
+    const message: Message = { type: 'comment', owner: pr.owner, repo: pr.repo, number: pr.number, body };
+    try {
+      return await chrome.runtime.sendMessage(message);
+    } catch (error) {
+      return { ok: false, error: 'failed', message: String(error) };
+    }
+  };
+  dialogEl = askDialog(file, insights, post, closeDialog);
+  document.body.append(dialogEl);
+  const rect = button.getBoundingClientRect();
+  const width = dialogEl.offsetWidth;
+  dialogEl.style.top = `${rect.bottom + window.scrollY + 6}px`;
+  dialogEl.style.left = `${Math.max(16, Math.min(rect.right - width, window.innerWidth - width - 16)) + window.scrollX}px`;
+  dialogEl.querySelector('textarea')?.focus();
+  document.addEventListener('mousedown', onOutside, true);
+  document.addEventListener('keydown', onEscape, true);
+}
 
 function renderPanel(): void {
   const next = panel(state, actions);
@@ -75,10 +120,36 @@ function placeChips(): void {
   for (const [path, header] of fileHeaders([...byPath.keys()])) {
     const holder = header.place === 'append' ? header.element : header.element.parentElement;
     if (!holder || holder.querySelector(':scope > .aigh-chips')) continue;
-    const el = chips(byPath.get(path)!, insights);
+    const file = byPath.get(path) as FileInsight;
+    const el = chips(file, insights, actions);
     if (header.place === 'append') header.element.append(el);
     else header.element.after(el);
+    if (file.kind === 'generated' && !folded.has(path)) {
+      folded.add(path);
+      openFoldButton(header)?.click();
+    }
   }
+}
+
+/** Dims code the pull request only moved, and flags code it adds more than once. */
+function markBlocks(): void {
+  const lines = changedLines(document);
+  const removed = lines.filter((l) => l.kind === 'del');
+  const added = lines.filter((l) => l.kind === 'add');
+  const toLine = (l: (typeof lines)[number]) => ({ text: l.text.textContent ?? '', file: l.file });
+  const moved = movedLines(removed.map(toLine), added.map(toLine));
+  const repeated = repeatedLines(added.map(toLine), moved.added);
+  const tag = (list: typeof lines, indexes: Set<number>, block: 'moved' | 'repeated') => {
+    for (const i of indexes) {
+      const cell = list[i].text.closest('td') ?? list[i].text;
+      const start = !indexes.has(i - 1) || list[i - 1].file !== list[i].file;
+      cell.setAttribute('data-aigh-block', start ? `${block}-start` : block);
+      cell.title = block === 'moved' ? 'Moved: these lines appear unchanged elsewhere in this pull request' : 'Repeated: this pull request adds these lines more than once';
+    }
+  };
+  tag(removed, moved.removed, 'moved');
+  tag(added, moved.added, 'moved');
+  tag(added, repeated, 'repeated');
 }
 
 function markWordChanges(): void {
@@ -103,10 +174,13 @@ function mark(text: HTMLElement, kind: 'add' | 'del', spans: [number, number][])
 
 function update(): void {
   markWordChanges();
+  markBlocks();
   const pr = pullRequest();
   const key = pr && `${pr.owner}/${pr.repo}#${pr.number}`;
   if (key !== pageKey) {
     pageKey = key;
+    closeDialog();
+    folded.clear();
     panelEl?.remove();
     panelEl = null;
     state = freshState();
